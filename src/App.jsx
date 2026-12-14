@@ -105,6 +105,13 @@ export default function App() {
         </div>
 
         <div className="backup-actions">
+          <a
+            className="btn btn-secondary"
+            href="/demo-exams.json"
+            download="sessionflow-demo-exams.json"
+          >
+            Скачать пример JSON
+          </a>
           <button
             type="button"
             className="btn btn-secondary"
