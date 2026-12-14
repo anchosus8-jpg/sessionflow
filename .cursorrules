@@ -1,0 +1,13 @@
+# Project Rules: SessionFlow MVP
+
+## Tech Stack & Architecture
+- Framework: React 18 + Vite (JavaScript, functional components, hooks).
+- Styling: Clean modular CSS (`src/styles.css`) without heavy UI libraries.
+- Storage: Browser `localStorage` via `src/utils/storage.js` only. No external backend or API keys.
+
+## Code Quality Rules
+- Keep components modular and single-responsibility (max ~150 lines per file).
+- Use clear, descriptive English variable/function names (`examTitle`, `handleSaveExam`, `validateExamInput`).
+- User-facing UI text and error messages must be in clear Russian.
+- Always validate user input before state mutation (no empty strings, valid dates, readiness range 0-100).
+- Never duplicate logic: keep validation in `src/utils/validation.js` and storage/JSON logic in `src/utils/storage.js`.
