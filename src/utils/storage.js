@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'sessionflow_exams_v1';
+const IMPORT_BACKUP_KEY = 'sessionflow_import_backup_v1';
 
 const DEFAULT_EXAMS = [
   {
@@ -34,6 +35,29 @@ export function loadExams() {
 
 export function saveExams(exams) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(exams));
+}
+
+export function hasImportBackup() {
+  return localStorage.getItem(IMPORT_BACKUP_KEY) !== null;
+}
+
+export function saveImportBackup(exams) {
+  localStorage.setItem(IMPORT_BACKUP_KEY, JSON.stringify(exams));
+}
+
+export function loadImportBackup() {
+  const raw = localStorage.getItem(IMPORT_BACKUP_KEY);
+  if (!raw) return null;
+
+  const parsed = JSON.parse(raw);
+  if (!Array.isArray(parsed)) {
+    throw new Error('Не удалось восстановить сохранённый план.');
+  }
+  return parsed;
+}
+
+export function clearImportBackup() {
+  localStorage.removeItem(IMPORT_BACKUP_KEY);
 }
 
 export function exportExamsToJson(exams) {

@@ -3,9 +3,13 @@ import ExamForm from './components/ExamForm';
 import ExamList from './components/ExamList';
 import StatsPanel from './components/StatsPanel';
 import {
+  clearImportBackup,
   exportExamsToJson,
+  hasImportBackup,
+  loadImportBackup,
   loadExams,
   parseImportedJson,
+  saveImportBackup,
   saveExams,
 } from './utils/storage';
 import { EXAM_TYPES } from './utils/validation';
@@ -18,11 +22,20 @@ export default function App() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState('date');
   const [importError, setImportError] = useState('');
+  const [canUndoImport, setCanUndoImport] = useState(false);
   const fileInputRef = useRef(null);
 
   useEffect(() => {
     saveExams(exams);
   }, [exams]);
+
+  useEffect(() => {
+    try {
+      setCanUndoImport(hasImportBackup());
+    } catch (err) {
+      setImportError(err.message || 'Не удалось проверить сохранённый план.');
+    }
+  }, []);
 
   const handleSaveExam = (examData) => {
     if (editingExam) {
@@ -65,14 +78,38 @@ export default function App() {
     reader.onload = () => {
       try {
         const imported = parseImportedJson(String(reader.result));
+        saveImportBackup(exams);
         setExams(imported);
+        setEditingExam(null);
+        setCanUndoImport(true);
         setImportError('');
       } catch (err) {
         setImportError(err.message || 'Не удалось прочитать JSON-файл.');
       }
     };
+    reader.onerror = () => {
+      setImportError('Не удалось прочитать выбранный JSON-файл.');
+    };
     reader.readAsText(file);
     e.target.value = '';
+  };
+
+  const handleUndoImport = () => {
+    try {
+      const backup = loadImportBackup();
+      if (!backup) {
+        throw new Error('Сохранённая копия плана не найдена.');
+      }
+
+      saveExams(backup);
+      clearImportBackup();
+      setExams(backup);
+      setEditingExam(null);
+      setCanUndoImport(false);
+      setImportError('');
+    } catch (err) {
+      setImportError(err.message || 'Не удалось восстановить сохранённый план.');
+    }
   };
 
   const visibleExams = useMemo(() => {
@@ -126,6 +163,15 @@ export default function App() {
           >
             Импорт JSON
           </button>
+          {canUndoImport && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleUndoImport}
+            >
+              Вернуть план до импорта
+            </button>
+          )}
           <input
             ref={fileInputRef}
             type="file"
