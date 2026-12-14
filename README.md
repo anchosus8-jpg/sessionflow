@@ -19,8 +19,8 @@
 
 ## Локальный запуск
 ```bash
-git clone https://github.com/<ваш-логин>/sessionflow-mvp.git
-cd sessionflow-mvp
+git clone https://github.com/anchosus8-jpg/sessionflow.git
+cd sessionflow
 npm install
 npm run dev
 ```
